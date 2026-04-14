@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const axios = require("axios");
 const cors = require("cors");
@@ -15,7 +17,7 @@ app.get("/api/classify", async (req, res) => {
     const { name } = req.query;
 
     // ❌ 400: Missing name
-    if (!name) {
+    if (!name || name.trim() === "") {
       return res.status(400).json({
         status: "error",
         message: "Name parameter is required",
@@ -32,7 +34,7 @@ app.get("/api/classify", async (req, res) => {
 
     // 👉 Call Genderize API
     const response = await axios.get(
-      `https://api.genderize.io/?name=${name}`
+      `https://api.genderize.io/?name=${encodeURIComponent(name)}`
     );
 
     const { gender, probability, count } = response.data;
@@ -47,11 +49,13 @@ app.get("/api/classify", async (req, res) => {
 
     // ✅ Process data
     const sample_size = count;
+
     const is_confident =
       probability >= 0.7 && sample_size >= 100;
 
     const processed_at = new Date().toISOString();
 
+    // ✅ Success response
     return res.status(200).json({
       status: "success",
       data: {
@@ -65,6 +69,8 @@ app.get("/api/classify", async (req, res) => {
     });
 
   } catch (error) {
+    console.error(error.message);
+
     return res.status(500).json({
       status: "error",
       message: "Server or external API failure",
@@ -72,6 +78,7 @@ app.get("/api/classify", async (req, res) => {
   }
 });
 
+// ✅ Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
