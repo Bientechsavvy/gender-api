@@ -11,7 +11,20 @@ app.use(cors({ origin: "*" }));
 
 const PORT = process.env.PORT || 3000;
 
-// 👉 Route
+/* =========================================
+   ROOT ROUTE (FIX: "Cannot GET /")
+========================================= */
+app.get("/", (req, res) => {
+  res.json({
+    status: "success",
+    message: "Gender Classification API is running 🚀",
+    usage: "/api/classify?name=john"
+  });
+});
+
+/* =========================================
+   CLASSIFY ROUTE
+========================================= */
 app.get("/api/classify", async (req, res) => {
   try {
     const { name } = req.query;
@@ -47,7 +60,7 @@ app.get("/api/classify", async (req, res) => {
       });
     }
 
-    // ✅ Process data
+    // ✅ Processing rules (TASK REQUIREMENT)
     const sample_size = count;
 
     const is_confident =
@@ -55,7 +68,7 @@ app.get("/api/classify", async (req, res) => {
 
     const processed_at = new Date().toISOString();
 
-    // ✅ Success response
+    // ✅ SUCCESS RESPONSE (STRICT FORMAT)
     return res.status(200).json({
       status: "success",
       data: {
@@ -69,7 +82,7 @@ app.get("/api/classify", async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error.message);
+    console.error("Error:", error.message);
 
     return res.status(500).json({
       status: "error",
@@ -78,7 +91,9 @@ app.get("/api/classify", async (req, res) => {
   }
 });
 
-// ✅ Start server
+/* =========================================
+   START SERVER
+========================================= */
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
